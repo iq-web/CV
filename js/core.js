@@ -100,7 +100,7 @@
     });
     $$("[data-pc]").forEach(function (el) {
       var c = CONTACT[PAGE === "hub" ? "studio" : PAGE], k = el.getAttribute("data-pc");
-      el.textContent = k === "whatsapp" ? "WhatsApp: +" + c.whatsapp : k === "instagram" ? "Instagram: @" + c.instagram : "Telegram: @" + c.telegram;
+      el.textContent = k === "whatsapp" ? "WhatsApp: +" + c.whatsapp : k === "instagram" ? "Instagram: @" + c.instagram : "Telegram: " + (c.telegram.charAt(0) === "+" ? "" : "@") + c.telegram;
     });
     $$("[data-words]").forEach(splitWords);
     $$("[data-rotate]").forEach(buildRotate);
