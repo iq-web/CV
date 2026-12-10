@@ -718,3 +718,84 @@ body[data-theme=karar] .pc-sweep{box-shadow:0 0 18px 4px rgba(255,255,255,.6),0 
   background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
   box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.22)}
 
+/* ==========================================================================
+   Karar's works: video cards in the ring + fullscreen viewer
+   ========================================================================== */
+.ring-works .frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ring-works .ring-item[data-work]{cursor:pointer}
+.ring-works .frame .play{position:absolute;inset-block-start:12px;inset-inline-end:12px;width:34px;height:34px;border-radius:50%;z-index:2;
+  background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.2)}
+.ring-works .frame .play::before{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border-block:6px solid transparent;border-inline-start:10px solid #fff;transform:translateX(1px)}
+html[dir=rtl] .ring-works .frame .play::before{transform:translateX(-1px) scaleX(-1)}
+.ring-works .ring-item[data-work]:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+.wv{position:fixed;inset:0;z-index:300;display:none;--wv-a:1}
+.wv.on{display:block}
+.wv-bg{position:absolute;inset:0;background:rgba(6,2,1,.9);opacity:var(--wv-a)}
+@media (hover:hover){.wv-bg{background:rgba(6,2,1,.72);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3)}}
+.wv-card{position:fixed;border-radius:28px;overflow:hidden;background:#000;transform-origin:50% 50%;will-change:transform,clip-path;touch-action:none;
+  box-shadow:0 40px 120px -30px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.12)}
+.wv-card video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.wv-sheen{position:absolute;inset-block:-10%;left:0;width:45%;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent)}
+.wv-x{position:fixed;z-index:2;inset-block-start:max(16px,env(safe-area-inset-top));inset-inline-end:16px;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;
+  background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.18),0 8px 24px -8px rgba(0,0,0,.6)}
+.wv-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.wv-x:active{transform:scale(.9)}
+html.wv-lock,html.wv-lock body{overflow:hidden}
+
+.ring-works .frame b,.ring-works .frame span{position:relative;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+
+/* ==========================================================================
+   Mustafa's projects: ring cards + in-page site viewer with a closed-source gate
+   ========================================================================== */
+.ring-projects .ring-item{padding:0;cursor:pointer}
+.ring-projects .ring-item:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.pj{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.pj img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;pointer-events:none}
+.pj-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,10,.82));pointer-events:none}
+.pj-lock{position:absolute;inset-block-start:10px;inset-inline-start:10px;display:inline-flex;align-items:center;gap:5px;padding:5px 9px 5px 8px;border-radius:99px;
+  font:600 11px/1 var(--f-b);text-transform:none;letter-spacing:0;color:#fff;background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.18)}
+.pj-lock svg,.ws-badge svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.pj-txt{position:absolute;inset-inline:14px;inset-block-end:14px;display:grid;gap:2px;text-align:start;color:#fff;text-transform:none}
+.pj-txt small{font:500 11px/1.3 var(--f-b);opacity:.8;letter-spacing:0}
+.pj-txt b{font-family:var(--f-name);font-weight:900;font-size:clamp(22px,2.2vw,28px);line-height:1.05}
+html[lang=ar] .pj-txt b{font-weight:700}
+
+/* site mode of the viewer */
+.wv .ws-head,.wv .ws-frame{display:none}
+.wv.is-site .ws-head{display:grid}
+.wv.is-site .ws-frame{display:block;position:absolute;inset:0}
+.wv.is-site .wv-card video{display:none}
+.wv.is-site .wv-card{background:#0b0b10;border-radius:22px}
+.ws-head{position:fixed;z-index:2;inset-block-start:max(12px,env(safe-area-inset-top));inset-inline:16px 72px;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;color:#fff}
+.ws-head .ws-name{font-family:var(--f-name);font-weight:900;font-size:1.15rem;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[lang=ar] .ws-head .ws-name{font-weight:700}
+.ws-head .ws-desc{grid-column:1 / -1;font-size:12px;line-height:1.45;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;font:600 11px/1 var(--f-b);
+  background:rgba(255,255,255,.14);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.18)}
+.ws-shot,.ws-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.ws-shot{object-fit:cover;object-position:top;filter:blur(6px) brightness(.55);transform:scale(1.04)}
+.ws-frame iframe{background:#0b0b10;opacity:0;transition:opacity .45s ease}
+.ws-frame iframe.ready{opacity:1}
+.ws-gate{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:8px;padding:24px;text-align:center;color:#fff;
+  background:radial-gradient(80% 60% at 50% 40%,rgba(20,24,72,.35),rgba(0,0,0,.55));transition:opacity .5s ease,transform .6s cubic-bezier(.32,.72,0,1)}
+.ws-gate.gone{opacity:0;transform:scale(1.04);pointer-events:none}
+.ws-lockbig{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;margin-block-end:6px;
+  background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.2),0 20px 40px -18px rgba(0,0,0,.7)}
+.ws-lockbig svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ws-lockbig circle{fill:#fff;stroke:none}
+.ws-gate em{font-style:normal;font:600 12px/1 var(--f-n);letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+html[lang=ar] .ws-gate em{font:600 14px/1.4 var(--f-b);letter-spacing:0}
+.ws-gate b{font-family:var(--f-name);font-weight:900;font-size:clamp(30px,7vw,48px);line-height:1.1}
+html[lang=ar] .ws-gate b{font-weight:700}
+.ws-gate small{font-size:13px;opacity:.8;max-width:30ch}
+.ws-dots{display:flex;gap:6px;margin-block-start:10px}
+.ws-dots i{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.35;animation:ws-dot 1s ease-in-out infinite}
+.ws-dots i:nth-child(2){animation-delay:.15s}.ws-dots i:nth-child(3){animation-delay:.3s}
+@keyframes ws-dot{50%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.ws-dots i{animation:none}}
+

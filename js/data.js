@@ -8,7 +8,20 @@ window.ERASE_CONTACT = {
 
 /* Karar's works. Leave empty to show styled frames, or add real files:
    { type: "image" | "video", src: "media/shot-01.jpg", poster: "media/shot-01.jpg", kind: "photo" | "edit" | "motion" } */
-window.ERASE_WORKS = [];
+window.ERASE_WORKS = [
+  { type: "video", src: "media/karar-1.mp4", preview: "media/karar-1-preview.mp4", kind: "video" },
+  { type: "video", src: "media/karar-2.mp4", preview: "media/karar-2-preview.mp4", kind: "video" },
+  { type: "video", src: "media/karar-3.mp4", preview: "media/karar-3-preview.mp4", kind: "video" }
+];
+
+/* Mustafa's projects: the live sites open inside the page; the code stays closed. */
+window.ERASE_PROJECTS = [
+  { id: "athar", url: "https://athar1.org/", img: "img/projects/athar.webp" },
+  { id: "arena", url: "https://willowy-cheesecake-62335e.netlify.app/", img: "img/projects/arena-padel.webp" },
+  { id: "doit", url: "https://iq-web.github.io/LD/", img: "img/projects/caffee-doit.webp" },
+  { id: "taj", url: "https://iq-web.github.io/adan/", img: "img/projects/taj-aden.webp" },
+  { id: "anwar", url: "https://iq-web.github.io/F/", img: "img/projects/anwar-alsumood.webp" }
+];
 
 window.ERASE_HERO = {
   hub:     { ar: "ERASE",  en: "ERASE" },
@@ -102,10 +115,19 @@ window.ERASE_I18N = {
     "m.demo.prompt.text": "اكتب ردّاً قصيراً ومهذباً للزبون، بدون وعود بمواعيد.",
     "m.demo.vibe.label": "الإحساس",
     "m.demo.vibe.1": "زجاجي وهادئ", "m.demo.vibe.2": "حاد وجريء", "m.demo.vibe.3": "ناعم ومرِح",
+    "m.projects.title": "مشاريعه",
+    "dock.projects": "المشاريع",
+    "p.closed": "مغلق المصدر", "p.closed.long": "مشروع مغلق المصدر", "p.closed.note": "الكود محمي. الموقع تكدر تتصفحه هنا.",
+    "p.open": "افتح المشروع", "p.loading": "يفتح الموقع",
+    "p.athar.name": "صالون أثر", "p.athar.kind": "موقع حجز", "p.athar.desc": "صالون حلاقة رجالي: تختار حلاقك وتحجز موعدك، والحجز يوصل على واتساب.",
+    "p.arena.name": "أرينا بادل", "p.arena.kind": "موقع حجز", "p.arena.desc": "حجز ساحات بادل ومنضدة وريشة بشارع فلسطين، بغداد.",
+    "p.doit.name": "CAFFEE DOiT", "p.doit.kind": "مقهى · منيو", "p.doit.desc": "مقهى قهوة مختصة بالمنصور، ويا منيو تطلب منه بثواني.",
+    "p.taj.name": "تاج عدن", "p.taj.kind": "متجر", "p.taj.desc": "تجهيز المطاعم والكوفيات: معدات مطابخ، ماكينات قهوة، تبريد وأثاث، والطلب عبر واتساب.",
+    "p.anwar.name": "أنوار الصمود", "p.anwar.kind": "متجر", "p.anwar.desc": "مستلزمات مكتبية ومدرسية: تختار احتياجاتك وتطلب عرض سعر.",
     "m.tools.title": "الأدوات",
     "m.tools.drag": "اسحب",
-    "m.private.title": "مشاريعه خاصة",
-    "m.private.text": "مشاريع مصطفى مو مفتوحة المصدر، فما نكدر نعرضها هنا. راسله ويوريك أمثلة تناسب طلبك.",
+    "m.private.title": "مشاريعه مغلقة المصدر",
+    "m.private.text": "مشاريع مصطفى مو مفتوحة المصدر: تكدر تتصفح المواقع فوك، بس الكود مو منشور. راسله ويوريك أمثلة تناسب طلبك.",
     "m.contact.title": "عندك فكرة؟",
     "m.contact.text": "احچي وية مصطفى مباشرة، ونحوّلها لمنتج يشتغل.",
 
@@ -121,7 +143,8 @@ window.ERASE_I18N = {
     "k.demo.grade.before": "قبل", "k.demo.grade.after": "بعد",
     "k.demo.motion.hint": "اسحب النقطتين لتغيّر الحركة",
     "k.work.title": "الأعمال",
-    "k.work.kind.photo": "تصوير", "k.work.kind.edit": "مونتاج", "k.work.kind.motion": "موشن",
+    "k.work.kind.photo": "تصوير", "k.work.kind.edit": "مونتاج", "k.work.kind.motion": "موشن", "k.work.kind.video": "فيديو",
+    "k.work.open": "افتح العمل", "k.work.close": "سكّر",
     "k.contact.title": "عندك مشهد بذهنك؟",
     "k.contact.text": "احچي وية كرار، ويحوّله لصورة وحركة.",
 
@@ -210,10 +233,19 @@ window.ERASE_I18N = {
     "m.demo.prompt.text": "Write a short, polite reply to the customer. Don't promise dates.",
     "m.demo.vibe.label": "Vibe",
     "m.demo.vibe.1": "Glassy and calm", "m.demo.vibe.2": "Sharp and bold", "m.demo.vibe.3": "Soft and playful",
+    "m.projects.title": "Projects",
+    "dock.projects": "Projects",
+    "p.closed": "Closed source", "p.closed.long": "Closed-source project", "p.closed.note": "The code is protected. You can browse the site right here.",
+    "p.open": "Open project", "p.loading": "Opening the site",
+    "p.athar.name": "Athar Salon", "p.athar.kind": "Booking site", "p.athar.desc": "Men's barbershop: pick your barber, book a slot, and the booking lands on WhatsApp.",
+    "p.arena.name": "Arena Padel", "p.arena.kind": "Booking site", "p.arena.desc": "Book padel, table tennis and badminton courts on Palestine Street, Baghdad.",
+    "p.doit.name": "CAFFEE DOiT", "p.doit.kind": "Café · menu", "p.doit.desc": "Specialty coffee in Al Mansour, with a menu you can order from in seconds.",
+    "p.taj.name": "Taj Aden", "p.taj.kind": "Store", "p.taj.desc": "Restaurant and café equipment: kitchens, coffee machines, cooling and furniture, ordered over WhatsApp.",
+    "p.anwar.name": "Anwar Al-Sumood", "p.anwar.kind": "Store", "p.anwar.desc": "Office and school supplies: pick what you need and ask for a quote.",
     "m.tools.title": "Tools",
     "m.tools.drag": "Drag",
-    "m.private.title": "His projects are private",
-    "m.private.text": "Mustafa's projects aren't open source, so we can't show them here. Message him and he'll show you examples that fit your request.",
+    "m.private.title": "His projects are closed source",
+    "m.private.text": "Mustafa's projects aren't open source: you can browse the sites above, but the code isn't published. Message him and he'll show you examples that fit your request.",
     "m.contact.title": "Got an idea?",
     "m.contact.text": "Talk to Mustafa directly and we'll turn it into a product that runs.",
 
@@ -229,7 +261,8 @@ window.ERASE_I18N = {
     "k.demo.grade.before": "Before", "k.demo.grade.after": "After",
     "k.demo.motion.hint": "Drag the two handles to change the motion",
     "k.work.title": "Work",
-    "k.work.kind.photo": "Photo", "k.work.kind.edit": "Edit", "k.work.kind.motion": "Motion",
+    "k.work.kind.photo": "Photo", "k.work.kind.edit": "Edit", "k.work.kind.motion": "Motion", "k.work.kind.video": "Video",
+    "k.work.open": "Open work", "k.work.close": "Close",
     "k.contact.title": "Got a scene in mind?",
     "k.contact.text": "Talk to Karar and he'll turn it into image and motion.",
 
