@@ -664,3 +664,57 @@ body[data-theme=hub] :focus-visible{outline-color:var(--cobalt);box-shadow:0 0 0
 .switch a:active{transform:scale(.95)}
 .portal:active{transform:scale(.985)}
 .chip,.logo{transition-duration:.25s;transition-timing-function:var(--ease)}
+
+/* ==========================================================================
+   Portrait card (About): photo in a glass frame, wiped in on first view
+   ========================================================================== */
+.about-grid{display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:clamp(28px,5vw,80px);align-items:center}
+.about-copy .statement{max-width:34ch}
+@media (max-width:820px){.about-grid{grid-template-columns:1fr;gap:34px}.pcard{width:min(100%,380px);justify-self:center}}
+.pcard{--rx:0deg;--ry:0deg;--gx:50%;--gy:30%;position:relative;margin:0;padding:10px;border-radius:32px;
+  background:var(--lg-fill);box-shadow:inset 0 1px 1px var(--lg-hi),inset 0 0 0 1px var(--lg-rim),0 40px 80px -40px rgba(0,0,0,.65);
+  transform:perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .6s var(--ease);
+  opacity:0;translate:0 26px;scale:.96}
+.pcard.in{opacity:1;translate:0 0;scale:1;transition:transform .6s var(--ease),opacity .7s ease,translate .9s var(--ease),scale .9s var(--ease)}
+.pcard.hov{transition:transform .15s linear}
+.pc-media{position:relative;aspect-ratio:4/5;border-radius:24px;overflow:hidden;isolation:isolate;background:var(--bg2)}
+/* the wipe: window slides in from the left while its picture slides the other way, so the photo stays still */
+.pc-win,.pc-in{position:absolute;inset:0;will-change:transform}
+.pc-win{overflow:hidden;transform:translateX(-101%)}
+.pc-in{transform:translateX(101%)}
+.pc-in img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%;transform:scale(1.14);will-change:transform}
+.pcard.in .pc-win,.pcard.in .pc-in{transform:none;transition:transform 1s cubic-bezier(.76,0,.24,1) .15s}
+.pcard.in .pc-in img{transform:none;transition:transform 2.2s cubic-bezier(.2,.8,.2,1) .15s}
+.pc-sweep{position:absolute;inset-block:-4%;left:0;width:3px;border-radius:3px;background:#fff;box-shadow:0 0 18px 4px rgba(255,255,255,.6),0 0 60px 14px var(--ld-ga,rgba(120,140,255,.45));opacity:0;transform:translateX(-10px);will-change:transform,opacity;z-index:3}
+.pcard.in .pc-sweep{animation:pc-sweep 1s cubic-bezier(.76,0,.24,1) .15s forwards}
+@keyframes pc-sweep{0%{opacity:0;transform:translateX(-10px)}10%{opacity:1}88%{opacity:1}100%{opacity:0;transform:translateX(var(--pcw,400px))}}
+.pc-shade{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,transparent 52%,rgba(0,0,0,.55) 100%)}
+/* glare: follows the mouse; on touch it drifts across now and then like a wallet card */
+.pc-glare{position:absolute;inset:-30%;z-index:4;pointer-events:none;mix-blend-mode:soft-light;opacity:0;
+  background:radial-gradient(28% 24% at var(--gx) var(--gy),rgba(255,255,255,.75),transparent 70%);transition:opacity .4s}
+.pcard.hov .pc-glare{opacity:1}
+@media (hover:none){
+  .pc-glare{inset:0;opacity:1;mix-blend-mode:normal;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 48%,rgba(255,255,255,.05) 54%,transparent 64%);transform:translateX(-120%);will-change:transform}
+  .pcard.in .pc-glare{animation:pc-sheen 7s ease-in-out 2.2s infinite}
+}
+@keyframes pc-sheen{0%{transform:translateX(-120%)}22%,100%{transform:translateX(120%)}}
+.pc-cap{position:absolute;inset-inline:20px;inset-block-end:20px;z-index:5;display:grid;gap:2px;padding:14px 18px;border-radius:20px;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07));-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.2);opacity:0;transform:translateY(14px)}
+.pcard.in .pc-cap{opacity:1;transform:none;transition:opacity .6s ease .95s,transform .8s var(--ease) .95s}
+.pc-name{font-family:var(--f-name);font-weight:900;font-size:clamp(30px,3vw,40px);line-height:1.05}
+html[lang=ar] .pc-name{font-weight:700}
+.pc-role{font-size:.9rem;opacity:.9}
+.pc-meta{display:flex;justify-content:space-between;align-items:center;margin-block-start:6px;font-family:var(--f-n);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.75}
+.pc-meta b{font-weight:400}
+body[data-theme=karar] .pc-sweep{box-shadow:0 0 18px 4px rgba(255,255,255,.6),0 0 60px 14px rgba(255,140,80,.45)}
+@media (prefers-reduced-motion:reduce){
+  .pcard,.pc-win,.pc-in,.pc-in img,.pc-cap{opacity:1;transform:none;translate:none;scale:none;transition:none}
+  .pc-sweep{display:none}
+}
+
+/* lead specialty badge (Mustafa: websites & web apps) */
+.tile-badge{position:absolute;inset-block-start:16px;inset-inline-start:16px;z-index:3;padding:6px 12px;border-radius:99px;font-size:.78rem;font-weight:600;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.22)}
+

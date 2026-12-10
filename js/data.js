@@ -3,7 +3,7 @@ window.ERASE_CONTACT = {
   /* Company contact (used on all three pages). Replace Karar's block with his own details when you have them. */
   studio:  { whatsapp: "9647779836432", instagram: "R_M6H", telegram: "R_M6H" },
   mustafa: { whatsapp: "9647779836432", instagram: "R_M6H", telegram: "R_M6H" },
-  karar:   { whatsapp: "9647779836432", instagram: "R_M6H", telegram: "R_M6H" }
+  karar:   { whatsapp: "9647770229322", instagram: "koi7.0", telegram: "R_M6H" }
 };
 
 /* Karar's works. Leave empty to show styled frames, or add real files:
@@ -42,14 +42,14 @@ window.ERASE_I18N = {
 
     "hub.tag": "شركة من بغداد: برمجة، ذكاء اصطناعي، تصوير وموشن",
     "hub.line": "نمسح العادي، ونرسم اللي بعده.",
-    "hub.sub": "مصطفى يبرمج الأنظمة والذكاء الاصطناعي، وكرار يصوّر ويحرّك الصورة. وسوا نسلّمك الفكرة كاملة، من الكود للمشهد.",
+    "hub.sub": "مصطفى يبني المواقع والتطبيقات والذكاء الاصطناعي، وكرار يصوّر ويحرّك الصورة. وسوا نسلّمك الفكرة كاملة، من الكود للمشهد.",
     "hub.cta.m": "شوف مصطفى", "hub.cta.k": "شوف كرار",
     "hub.scroll": "انزل",
 
     "hub.portals.title": "شخصين، شركة وحدة",
     "hub.portal.m.name": "مصطفى",
-    "hub.portal.m.role": "مهندس ذكاء اصطناعي ومطوّر برمجيات",
-    "hub.portal.m.text": "يبني مواقع وبوتات تلكرام وأدوات ذكاء اصطناعي بالبايثون، ويكتب البرومبتات اللي تخلّي النموذج يشتغل صح.",
+    "hub.portal.m.role": "مطوّر مواقع وتطبيقات ومهندس ذكاء اصطناعي",
+    "hub.portal.m.text": "يبني مواقع وتطبيقات إلكترونية، وبوتات تلكرام وأدوات ذكاء اصطناعي بالبايثون، ويكتب البرومبتات اللي تخلّي النموذج يشتغل صح.",
     "hub.portal.k.name": "كرار",
     "hub.portal.k.role": "مونتير، مصمم موشن ومصوّر",
     "hub.portal.k.text": "يصوّر ويمنتج ويحرّك المشهد، حتى الفكرة تنحسّ مو بس تنشاف.",
@@ -81,14 +81,17 @@ window.ERASE_I18N = {
     "footer.line": "© 2026 ERASE. نمسح العادي.",
     "footer.top": "للأعلى",
 
-    "m.tag": "مهندس ذكاء اصطناعي ومطوّر من بغداد",
-    "m.roles": "مهندس ذكاء اصطناعي|مهندس برومبتات|مطوّر بايثون|مطوّر مواقع|بوتات تلكرام|Vibe Coding",
+    "m.tag": "مطوّر مواقع وتطبيقات ومهندس ذكاء اصطناعي من بغداد",
+    "m.roles": "مطوّر مواقع وتطبيقات|مهندس ذكاء اصطناعي|مهندس برومبتات|مطوّر بايثون|بوتات تلكرام|Vibe Coding",
+    "card.city": "بغداد",
+    "m.card.name": "مصطفى", "m.card.role": "مطوّر مواقع وتطبيقات · ذكاء اصطناعي",
+    "k.card.name": "كرار", "k.card.role": "منتج فيديو · موشن · تصوير",
     "m.about.title": "من الفكرة إلى منتج يشتغل",
-    "m.about.text": "مصطفى مهندس ذكاء اصطناعي وشريك في شركة ERASE. يبني مواقع وبوتات تلكرام وأدوات بالبايثون، ويربطها بنماذج الذكاء الاصطناعي. يشتغل بإيده ويستعين بالذكاء الاصطناعي، فيطلع الشغل سريع وبعناية إنسان.",
+    "m.about.text": "مصطفى مطوّر مواقع وتطبيقات إلكترونية ومهندس ذكاء اصطناعي، وشريك في شركة ERASE. يبني المواقع والتطبيقات من التصميم للتشغيل، ويضيف لها بوتات تلكرام وأدوات بالبايثون ونماذج الذكاء الاصطناعي. يشتغل بإيده ويستعين بالذكاء الاصطناعي، فيطلع الشغل سريع وبعناية إنسان.",
     "m.skills.title": "شنو يبني",
     "m.tile.python.t": "بايثون", "m.tile.python.d": "سكربتات وأنظمة تشتغل بثبات وتوفّر وقتك.",
     "m.tile.bots.t": "بوتات تلكرام", "m.tile.bots.d": "بوتات تستقبل الطلبات وترد على الزباين بدالك.",
-    "m.tile.web.t": "مواقع إلكترونية", "m.tile.web.d": "مواقع سريعة، بتصميم وحركة بمستوى احترافي.",
+    "m.tile.web.t": "مواقع وتطبيقات إلكترونية", "m.tile.web.badge": "التخصص الأساسي", "m.tile.web.d": "يبني مواقع وتطبيقات كاملة، من التصميم للتشغيل، سريعة وبحركة بمستوى احترافي.",
     "m.tile.prompt.t": "هندسة البرومبتات", "m.tile.prompt.d": "تعليمات دقيقة تخلّي النموذج يجاوب مثل ما تريد بالضبط.",
     "m.tile.vibe.t": "Vibe Coding", "m.tile.vibe.d": "من الوصف للنتيجة بسرعة، وكل سطر يراجعه بإيده.",
     "m.tile.ai.t": "هندسة الذكاء الاصطناعي", "m.tile.ai.d": "يربط نماذج الذكاء الاصطناعي بمنتجك حتى تشتغل لك.",
@@ -147,14 +150,14 @@ window.ERASE_I18N = {
 
     "hub.tag": "A Baghdad company for code, AI, photo and motion.",
     "hub.line": "We erase the ordinary, then draw what's next.",
-    "hub.sub": "Mustafa builds software and AI. Karar shoots, edits and animates. Together we deliver the whole idea, from code to camera.",
+    "hub.sub": "Mustafa builds websites, apps and AI. Karar shoots, edits and animates. Together we deliver the whole idea, from code to camera.",
     "hub.cta.m": "Meet Mustafa", "hub.cta.k": "Meet Karar",
     "hub.scroll": "Scroll",
 
     "hub.portals.title": "Two people, one company",
     "hub.portal.m.name": "Mustafa",
-    "hub.portal.m.role": "AI engineer and software developer",
-    "hub.portal.m.text": "Builds websites, Telegram bots and AI tools in Python, and writes the prompts that make models behave.",
+    "hub.portal.m.role": "Web & app developer and AI engineer",
+    "hub.portal.m.text": "Builds websites and web apps, Telegram bots and AI tools in Python, and writes the prompts that make models behave.",
     "hub.portal.k.name": "Karar",
     "hub.portal.k.role": "Editor, motion designer and photographer",
     "hub.portal.k.text": "Shoots, edits and animates so an idea is felt, not just seen.",
@@ -186,14 +189,17 @@ window.ERASE_I18N = {
     "footer.line": "© 2026 ERASE. We erase the ordinary.",
     "footer.top": "Back to top",
 
-    "m.tag": "AI engineer and developer from Baghdad",
-    "m.roles": "AI engineer|Prompt engineer|Python developer|Web developer|Telegram bots|Vibe coding",
+    "m.tag": "Web & app developer and AI engineer from Baghdad",
+    "m.roles": "Web & app developer|AI engineer|Prompt engineer|Python developer|Telegram bots|Vibe coding",
+    "card.city": "Baghdad",
+    "m.card.name": "Mustafa", "m.card.role": "Web & app developer · AI",
+    "k.card.name": "Karar", "k.card.role": "Video · Motion · Photo",
     "m.about.title": "From an idea to a product that runs",
-    "m.about.text": "Mustafa is an AI engineer and a partner at ERASE. He builds websites, Telegram bots and Python tools, and connects them to AI models. He builds by hand with AI as a partner, so the work ships fast and still gets a human's care.",
+    "m.about.text": "Mustafa builds websites and web apps, and is an AI engineer and a partner at ERASE. He takes sites and apps from design to launch, and adds Telegram bots, Python tools and AI models to them. He builds by hand with AI as a partner, so the work ships fast and still gets a human's care.",
     "m.skills.title": "What he builds",
     "m.tile.python.t": "Python", "m.tile.python.d": "Scripts and systems that run steadily and save you time.",
     "m.tile.bots.t": "Telegram bots", "m.tile.bots.d": "Bots that take orders and answer customers for you.",
-    "m.tile.web.t": "Websites", "m.tile.web.d": "Fast sites with professional-grade design and motion.",
+    "m.tile.web.t": "Websites & web apps", "m.tile.web.badge": "Core specialty", "m.tile.web.d": "Complete sites and apps, from design to launch, fast and with professional-grade motion.",
     "m.tile.prompt.t": "Prompt engineering", "m.tile.prompt.d": "Precise instructions that make a model answer exactly how you need.",
     "m.tile.vibe.t": "Vibe coding", "m.tile.vibe.d": "From description to result fast, with every line reviewed by hand.",
     "m.tile.ai.t": "AI engineering", "m.tile.ai.d": "AI models wired into your product so they work for you.",

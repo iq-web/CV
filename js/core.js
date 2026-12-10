@@ -296,6 +296,34 @@
     $$(".wipe,.step").forEach(function (el) { io.observe(el); });
   } else $$(".wipe,.step").forEach(function (el) { el.classList.add("in"); });
 
+  /* ---------- portrait cards ----------
+     Revealed once, the ERASE way: a window wipes across and a light bar rides its
+     edge (transforms only). After that a mouse tilts the card with a glare that
+     follows it; touch screens get a slow wallet-style sheen instead. */
+  $$("[data-pcard]").forEach(function (card) {
+    var img = card.querySelector("img"), shown = false;
+    function show() { if (shown) return; shown = true; card.style.setProperty("--pcw", card.querySelector(".pc-media").offsetWidth + "px"); card.classList.add("in"); }
+    if ("IntersectionObserver" in window && !reduce) {
+      var pio = new IntersectionObserver(function (es) {
+        es.forEach(function (en) { if (en.isIntersecting) { pio.disconnect(); if (img.complete) show(); else { img.addEventListener("load", show); img.addEventListener("error", show); setTimeout(show, 1500); } } });
+      }, { threshold: .3 });
+      pio.observe(card);
+    } else show();
+    if (!fine || reduce) return;
+    var raf = 0, tx = 0, ty = 0;
+    card.addEventListener("pointermove", function (e) {
+      var b = card.getBoundingClientRect();
+      tx = (e.clientX - b.left) / b.width - .5; ty = (e.clientY - b.top) / b.height - .5;
+      if (!raf) raf = requestAnimationFrame(function () {
+        raf = 0;
+        card.style.setProperty("--rx", (-ty * 7).toFixed(2) + "deg"); card.style.setProperty("--ry", (tx * 9).toFixed(2) + "deg");
+        card.style.setProperty("--gx", (50 + tx * 90).toFixed(1) + "%"); card.style.setProperty("--gy", (50 + ty * 90).toFixed(1) + "%");
+      });
+      card.classList.add("hov");
+    });
+    card.addEventListener("pointerleave", function () { card.classList.remove("hov"); card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg"); });
+  });
+
   /* ---------- marquee with scroll-velocity ---------- */
   var marqs = $$("[data-marquee]").map(function (el, idx) {
     var items = el.getAttribute("data-items").split("|"), track = doc.createElement("div");
