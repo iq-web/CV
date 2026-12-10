@@ -41,19 +41,52 @@
     el.innerHTML = groups.map(function (w) { return '<span class="w" aria-hidden="true">' + w + "</span>"; }).join(" ");
     el._words = $$(".w", el);
   }
+  /**
+   * Cycles the hero roles with a "decrypt" effect: the old role scrambles into
+   * random letters, then the new one resolves letter by letter. It fits the ERASE
+   * idea (wipe what is there, write what comes next) without any library.
+   */
+  var GLYPHS = {
+    ar: "ابتثجحخدذرزسشصضطظعغفقكلمنهوي",
+    en: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/<>"
+  };
+  function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function buildRotate(el) {
     var items = ERASE.t(el.getAttribute("data-t-src")).split("|");
-    el.innerHTML = items.map(function (t, i) { return "<span" + (i === 0 ? ' class="on"' : "") + ">" + t + "</span>"; }).join("");
-    el._i = 0; el._items = $$("span", el);
-    clearInterval(el._timer);
-    if (!reduce) el._timer = setInterval(function () {
-      var cur = el._items[el._i], nxt = el._items[(el._i + 1) % el._items.length];
-      nxt.className = "";
-      nxt.style.transition = "none"; nxt.style.transform = "translateY(140%)";
-      void nxt.offsetWidth; nxt.style.transition = ""; nxt.style.transform = "";
-      cur.className = "off"; nxt.className = "on";
-      el._i = (el._i + 1) % el._items.length;
-    }, 2600);
+    var pool = GLYPHS[ERASE.lang] || GLYPHS.en;
+    clearInterval(el._timer); cancelAnimationFrame(el._raf);
+    // screen readers get the full list once; the animated line is decoration
+    el.innerHTML = '<span class="sr"></span><span class="dec" aria-hidden="true"></span>';
+    $(".sr", el).textContent = items.join(" · ");
+    var out = $(".dec", el), shown = "";
+    function rnd() { return pool.charAt(Math.floor(Math.random() * pool.length)); }
+    function decrypt(target) {
+      var from = shown, len = Math.max(from.length, target.length), t0 = performance.now();
+      var dur = 450 + target.length * 38, lastSwap = 0, noise = "";
+      (function step(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        // letters lock in reading order; the ones not locked yet keep flickering
+        var locked = Math.floor(p * p * (target.length + 1));
+        var size = Math.round(from.length + (target.length - from.length) * Math.min(1, p * 2));
+        if (now - lastSwap > 55 || !noise) {
+          lastSwap = now; noise = "";
+          for (var i = 0; i < len; i++) noise += rnd();
+        }
+        var rest = "";
+        for (var j = locked; j < size; j++) rest += target.charAt(j) === " " ? " " : noise.charAt(j);
+        out.innerHTML = esc(target.slice(0, locked)) + (rest ? '<i class="dq">' + esc(rest) + "</i>" : "");
+        if (p < 1) el._raf = requestAnimationFrame(step);
+        else { out.textContent = target; shown = target; }
+      })(t0);
+    }
+    el._i = 0;
+    if (reduce) { out.textContent = items[0]; return; }
+    decrypt(items[0]);
+    el._timer = setInterval(function () {
+      if (doc.hidden) return;
+      el._i = (el._i + 1) % items.length;
+      decrypt(items[el._i]);
+    }, 3200);
   }
   function setLang(l, silent) {
     ERASE.lang = l;
@@ -92,18 +125,41 @@
     var cur = $('[data-page-link="' + PAGE + '"]', sw), ind = $(".switch-ind", sw);
     $$("a", sw).forEach(function (a) { a.classList.toggle("cur-page", a === cur); });
     if (!cur) return;
-    var r = cur.getBoundingClientRect(), s = sw.getBoundingClientRect();
-    ind.style.width = r.width + "px";
-    ind.style.transform = "translateX(" + (r.left - s.left) + "px)";
+    /* offset* are layout pixels, so this stays right when the page is zoomed for 4K screens */
+    ind.style.width = cur.offsetWidth + "px";
+    ind.style.transform = "translateX(" + cur.offsetLeft + "px)";
   }
   window.addEventListener("resize", positionSwitch);
   if (doc.fonts) doc.fonts.ready.then(function () { positionSwitch(); });
+
+  /* ---------- share + toast ----------
+     Phones open the native share sheet (WhatsApp, Telegram...), so the visitor
+     can pass the page on in one tap; elsewhere the link is copied instead. */
+  var toastEl = null, toastT = 0;
+  function toast(msg) {
+    if (!toastEl) { toastEl = doc.createElement("div"); toastEl.className = "toast"; toastEl.setAttribute("role", "status"); body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove("on"); }, 2400);
+  }
+  ERASE.toast = toast;
+  doc.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-share]");
+    if (!b) return;
+    var url = location.href.split(/[?#]/)[0], data = { title: doc.title, text: (doc.querySelector('meta[name="description"]') || {}).content || doc.title, url: url };
+    if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+    var done = function () { toast(ERASE.t("share.copied")); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { prompt("", url); });
+    else prompt("", url);
+  });
 
   /* ---------- page transitions (curtain) ---------- */
   var curtain = $(".curtain");
   for (var ci = 0; ci < 7; ci++) { var ce = doc.createElement("i"); ce.style.setProperty("--i", ci); curtain.appendChild(ce); }
   var COLORS = { hub: "#0B0F2E", mustafa: "#2231FF", karar: "#FF4A24" };
+  var leaving = false;
   function go(href, next) {
+    if (leaving) return; // one page change at a time: extra taps can't restart the curtain
+    leaving = true;
     if (reduce) { location.href = href; return; }
     curtain.style.setProperty("--cv", COLORS[next] || "#0B0F2E");
     curtain.className = "curtain on";
@@ -117,7 +173,7 @@
     if (a.getAttribute("data-next") === PAGE && !/print=1/.test(a.href)) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     e.preventDefault(); go(a.getAttribute("href"), a.getAttribute("data-next"));
   });
-  window.addEventListener("pageshow", function (e) { if (e.persisted) { curtain.className = "curtain"; } });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { curtain.className = "curtain"; leaving = false; } });
 
   /* ---------- loader / ready ---------- */
   var fromNav = sess("erase-nav");
@@ -131,18 +187,35 @@
     var q = new URLSearchParams(location.search);
     if (q.get("print") === "1" && PAGE !== "hub") setTimeout(function () { window.print(); }, 1800);
   }
+  /* the intro is a 3s piece: draw (0-1.1s), erase (1.1-1.85s), re-ink (1.85-2.3s),
+     then the screen tears along the seam and the two halves leave (2.3-3s).
+     The CSS plays the first part; this times the exit and the counter. */
   function runLoader() {
-    var start = performance.now(), num = $(".loader-num"), minMs = reduce ? 200 : 1500, fontsOk = false, loadOk = false;
-    doc.fonts && doc.fonts.ready.then(function () { fontsOk = true; }); if (!doc.fonts) fontsOk = true;
-    if (doc.readyState === "complete") loadOk = true; else window.addEventListener("load", function () { loadOk = true; });
+    ERASE.introOn = true;
+    var num = $(".loader-num"), bar = $(".ld-bar i"), fontsOk = !doc.fonts, loadOk = doc.readyState === "complete", out = false;
+    var HOLD = reduce ? 150 : 2300, t0 = null;
+    doc.fonts && doc.fonts.ready.then(function () { fontsOk = true; });
+    if (!loadOk) window.addEventListener("load", function () { loadOk = true; });
+    setTimeout(function () { fontsOk = loadOk = true; }, 6000); // never trap a visitor behind the intro
+    function leave() {
+      if (out) return; out = true;
+      bar.style.setProperty("--ld-p", 1); num.textContent = "100";
+      ERASE.introOn = false;
+      loader.classList.add("out");
+      setTimeout(finishReady, 560);
+      setTimeout(function () { loader.style.display = "none"; }, 900);
+    }
+    loader.addEventListener("click", function () { if (fontsOk) leave(); });
     (function step(now) {
-      var p = clamp((now - start) / minMs, 0, 1), eased = 1 - Math.pow(1 - p, 3);
-      var shown = (fontsOk && loadOk) ? eased : Math.min(eased, .92);
-      loader.style.setProperty("--ld-p", shown);
-      num.textContent = Math.round(shown * 100);
-      if (shown >= 1) { loader.classList.add("done"); setTimeout(function () { loader.style.display = "none"; }, 1100); setTimeout(finishReady, 350); return; }
+      if (out) return;
+      if (t0 === null) { if (window.__ldStart != null) t0 = window.__ldStart; else { requestAnimationFrame(step); return; } }
+      var p = clamp((now - t0) / HOLD, 0, 1), e = 1 - Math.pow(1 - p, 2.2);
+      var shown = (fontsOk && loadOk) ? e : Math.min(e, .94);
+      bar.style.setProperty("--ld-p", shown.toFixed(4));
+      num.textContent = shown >= 1 ? "100" : String(Math.round(shown * 100)).padStart(2, "0");
+      if (shown >= 1) { leave(); return; }
       requestAnimationFrame(step);
-    })(start);
+    })(performance.now());
   }
   if (fromNav) {
     sess("erase-nav", null);
@@ -152,12 +225,17 @@
     var uncover = function () {
       requestAnimationFrame(function () { requestAnimationFrame(function () {
         curtain.className = "curtain off";
+        root.classList.remove("from-nav");
         finishReady();
         setTimeout(function () { curtain.className = "curtain"; }, 1100);
       }); });
     };
     if (doc.fonts) doc.fonts.ready.then(function () { setTimeout(uncover, 120); }); else uncover();
-  } else runLoader();
+  } else if (root.classList.contains("seen")) {
+    // already saw the intro during this visit: no loader on reloads
+    loader.style.display = "none";
+    if (doc.fonts) doc.fonts.ready.then(finishReady); else finishReady();
+  } else { sess("erase-seen", "1"); runLoader(); }
 
   /* ---------- init language (after DOM helpers exist) ---------- */
   var saved = store("erase-lang");
@@ -190,7 +268,7 @@
   doc.addEventListener("pointermove", function (e) {
     if (e.pointerType === "touch") return;
     var s = e.target.closest && e.target.closest("[data-spot]");
-    if (s) { var r = s.getBoundingClientRect(); s.style.setProperty("--mx", (e.clientX - r.left) + "px"); s.style.setProperty("--my", (e.clientY - r.top) + "px"); }
+    if (s) { var r = s.getBoundingClientRect(), zx = r.width / (s.offsetWidth || r.width) || 1; s.style.setProperty("--mx", ((e.clientX - r.left) / zx) + "px"); s.style.setProperty("--my", ((e.clientY - r.top) / zx) + "px"); }
     var t = e.target.closest && e.target.closest("[data-tilt]");
     if (t && !reduce) {
       var b = t.getBoundingClientRect(), px = (e.clientX - b.left) / b.width - .5, py = (e.clientY - b.top) / b.height - .5;
@@ -234,7 +312,7 @@
   window.addEventListener("resize", function () { marqs.forEach(function (m) { m.build(); }); });
 
   /* ---------- single rAF loop ---------- */
-  var lastY = window.scrollY, vel = 0, lastT = performance.now();
+  var lastY = window.scrollY, vel = 0, lastT = performance.now(), wordEls = $$("[data-words]"), wordsY = -1;
   var dockLinks = $$(".dock a"), dockEl = $(".dock"), dockX = null;
   var pbar = $(".progress");
   function loop(now) {
@@ -248,13 +326,13 @@
       var x = m.dir < 0 ? -(((m.pos * -1) % m.W + m.W) % m.W) : -(((m.pos) % m.W + m.W) % m.W);
       m.track.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
     });
-    // scroll-linked word reveal
-    $$("[data-words]").forEach(function (el) {
+    // scroll-linked word reveal: only recomputed when the page actually moved
+    if (y !== wordsY) { wordsY = y; wordEls.forEach(function (el) {
       if (!el._words) return;
       var r = el.getBoundingClientRect(), vh = window.innerHeight;
       var p = clamp((vh * .82 - r.top) / (r.height + vh * .25), 0, 1), n = el._words.length;
       el._words.forEach(function (w, i) { w.style.setProperty("--o", clamp(p * (n + 6) - i, 0, 1).toFixed(2)); });
-    });
+    }); }
     // dock magnification
     if (dockX !== null && fine) {
       dockLinks.forEach(function (a) {

@@ -156,7 +156,15 @@
     s += '<i class="tl-play"></i></div></div>'; el.innerHTML = s;
     var tr = $(".tl-tracks", el), ph = $(".tl-play", el), head = $(".tl-head span", el), p = 0, drag = false, alive = true, raf, t0 = performance.now();
     // the clips use inset-inline-start; the whole timeline is LTR so this is the left edge
-    function set(v) { p = clamp(v, 0, 1); ph.style.left = p * 100 + "%"; var f = Math.round(p * 24 * 25); head.textContent = "00:00:" + String(Math.floor(f / 25)).padStart(2, "0") + ":" + String(f % 25).padStart(2, "0"); }
+    // playhead moves by transform and the timecode only rewrites when the frame number changes: no layout work per frame
+    var tw = 0, lastF = -1;
+    window.addEventListener("resize", function () { tw = 0; });
+    function set(v) {
+      p = clamp(v, 0, 1); tw = tw || tr.clientWidth;
+      ph.style.transform = "translate3d(" + (p * tw).toFixed(1) + "px,0,0)";
+      var f = Math.round(p * 24 * 25); if (f === lastF) return; lastF = f;
+      head.textContent = "00:00:" + String(Math.floor(f / 25)).padStart(2, "0") + ":" + String(f % 25).padStart(2, "0");
+    }
     function scrub(e) { var b = tr.getBoundingClientRect(); set((e.clientX - b.left) / b.width); }
     tr.addEventListener("pointerdown", function (e) { drag = true; tr.setPointerCapture(e.pointerId); scrub(e); });
     tr.addEventListener("pointermove", function (e) { if (drag) scrub(e); });
@@ -224,7 +232,14 @@
     el.innerHTML = '<div class="grade"><div class="img"></div><div class="after"><div class="img"></div></div><i class="bar"></i><span class="tag l"></span><span class="tag r"></span></div>';
     var g = $(".grade", el), tl = $(".tag.l", el), tr = $(".tag.r", el), alive = true, raf, user = false, d = false;
     tl.textContent = E.t("k.demo.grade.before"); tr.textContent = E.t("k.demo.grade.after");
-    function setX(p) { g.style.setProperty("--gx", clamp(p, 0, 1) * 100 + "%"); }
+    var after = $(".after", el), afterImg = $(".after .img", el), bar = $(".bar", el), gw = 0;
+    function setX(p) {
+      gw = gw || g.clientWidth; var x = (clamp(p, 0, 1) * gw).toFixed(1);
+      after.style.transform = "translate3d(" + x + "px,0,0)";
+      afterImg.style.transform = "translate3d(" + (-x) + "px,0,0)";
+      bar.style.transform = "translate3d(" + x + "px,0,0)";
+    }
+    window.addEventListener("resize", function () { gw = 0; });
     function mv(e) { var b = g.getBoundingClientRect(); setX((e.clientX - b.left) / b.width); }
     g.addEventListener("pointerdown", function (e) { d = user = true; g.setPointerCapture(e.pointerId); mv(e); });
     g.addEventListener("pointermove", function (e) { if (d) mv(e); });

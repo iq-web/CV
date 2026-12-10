@@ -13,14 +13,14 @@
 
   var bgc = document.createElement("canvas"), bctx = bgc.getContext("2d");
   var W = 0, H = 0, scale = 1, gl = null, prog = null, tex = null, U = {};
-  var visible = true, mouse = { x: 0, y: 0, tx: 0, ty: 0 }, slow = 0, frames = 0;
+  var drawn = false, minScale = 1, visible = true, mouse = { x: 0, y: 0, tx: 0, ty: 0 }, slow = 0, frames = 0;
 
   /* ---------- shader ---------- */
   var VS = "attribute vec2 p;varying vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
   var FS = [
     "precision highp float;",
     "varying vec2 vUv;",
-    "uniform vec2 uRes,uMouse;uniform float uTime,uMode,uFit,uScroll;",
+    "uniform vec2 uRes,uMouse;uniform float uTime,uMode,uFit,uScroll,uOff;",
     "uniform sampler2D uTex;",
     "uniform vec3 uLo,uHi,uAcc,uAbs;",
     "mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}",
@@ -61,7 +61,7 @@
     "float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}",
     "void main(){",
     "  vec2 uv=vUv;float asp=uRes.x/uRes.y;",
-    "  vec2 q=(uv*2.-1.)*vec2(asp,1.);",
+    "  vec2 q=(uv*2.-1.-vec2(0.,uOff))*vec2(asp,1.);",
     "  q*=max(1.,1.5/asp)/(uFit*(1.+uScroll*.35));",
     "  vec3 ro=vec3(0.,0.,5.),rd=normalize(vec3(q,-3.));",
     "  vec3 col=texture2D(uTex,uv+vec2(uMouse.x*.012,uMouse.y*.008)).rgb;",
@@ -112,7 +112,7 @@
     var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     var loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    ["uRes", "uMouse", "uTime", "uMode", "uFit", "uScroll", "uTex", "uLo", "uHi", "uAcc", "uAbs"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    ["uRes", "uMouse", "uTime", "uMode", "uFit", "uScroll", "uOff", "uTex", "uLo", "uHi", "uAcc", "uAbs"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
     tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -131,10 +131,10 @@
     return { word: word, kufi: kufi };
   }
   function fitFont(c, info, w, h) {
-    var base = 200; c.font = (info.kufi ? "800 " : "400 ") + base + "px " + (info.kufi ? "Kufi" : "Anton");
+    var base = 200; c.font = (info.kufi ? "700 " : "900 ") + base + "px " + (info.kufi ? "Reem" : "Cine");
     var mw = c.measureText(info.word).width || 1;
-    var target = w * (page === "hub" ? .84 : .74);
-    return Math.min(base * target / mw, h * (info.kufi ? .58 : .66));
+    var target = w * (page === "hub" ? .78 : .72);
+    return Math.min(base * target / mw, h * band.a * (info.kufi ? 1.25 : 1.2));
   }
   function drawWorld(c, w, h) {
     if (page === "hub") {
@@ -150,13 +150,25 @@
     r.addColorStop(0, "rgba(255,255,255,.22)"); r.addColorStop(1, "rgba(255,255,255,0)");
     c.fillStyle = r; c.fillRect(0, 0, w, h);
   }
-  function wordPos(info, size, h) { return h * .47 + size * (info.kufi ? .24 : .36); }
+  /* free band for the word: below the header, above the copy card / buttons */
+  var band = { c: .4, a: .5 };
+  function measureBand() {
+    var hb = hero.getBoundingClientRect(), hh = Math.max(1, hb.height), top = 84, bot = hh * .62, lo = hh;
+    [".hero-copy", ".hero-ctas"].forEach(function (sel) {
+      var el = hero.querySelector(sel); if (!el) return;
+      var r = el.getBoundingClientRect(); if (r.height) lo = Math.min(lo, r.top - hb.top);
+    });
+    if (lo < hh) bot = lo - 18;
+    if (bot - top < hh * .18) bot = top + hh * .18;
+    band = { c: (top + bot) / 2 / hh, a: (bot - top) / hh };
+  }
+  function wordPos(info, size, h) { return h * band.c + size * (info.kufi ? .24 : .36); }
   function drawBg() {
     var w = bgc.width, h = bgc.height, c = bctx, info = wordInfo();
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
     drawWorld(c, w, h);
     var size = fitFont(c, info, w, h);
-    c.font = (info.kufi ? "800 " : "400 ") + size + "px " + (info.kufi ? "Kufi" : "Anton");
+    c.font = (info.kufi ? "700 " : "900 ") + size + "px " + (info.kufi ? "Reem" : "Cine");
     c.textAlign = "center"; c.textBaseline = "alphabetic"; c.direction = info.kufi ? "rtl" : "ltr";
     var y = wordPos(info, size, h);
     c.lineJoin = "round"; c.lineWidth = Math.max(2, size * .012);
@@ -177,7 +189,7 @@
       c.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
     }
     var size = fitFont(c, info, w, h);
-    c.font = (info.kufi ? "800 " : "400 ") + size + "px " + (info.kufi ? "Kufi" : "Anton");
+    c.font = (info.kufi ? "700 " : "900 ") + size + "px " + (info.kufi ? "Reem" : "Cine");
     c.textAlign = "center"; c.direction = info.kufi ? "rtl" : "ltr"; c.lineJoin = "round";
     c.lineWidth = Math.max(1.5, size * .006); c.strokeStyle = "rgba(34,34,34,.7)";
     var y = wordPos(info, size, h);
@@ -196,36 +208,42 @@
   }
   function startAuto() {
     if (E.reduce) { finishPaper(); return; }
-    var rows = 5, dur = 1700, t0 = performance.now(); auto = true;
+    var rows = 5, dur = 1700, t0 = performance.now(); auto = true; last = null;
     (function step(now) {
       var u = Math.min(1, (now - t0) / dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
       var f = e * rows, r = Math.min(rows - 1, Math.floor(f)), v = f - r;
       var w = paper.width, h = paper.height;
       var x = (r % 2 === 0 ? v : 1 - v) * (w * 1.16) - w * .08, y = (r + .5) / rows * h;
       var rad = h / rows * .78;
-      if (last && last.auto) stroke(last.x, last.y, x, y, rad);
+      if (last) stroke(last.x, last.y, x, y, rad);
       else stroke(x, y, x, y, rad);
       last = { x: x, y: y, auto: true };
       if (u < 1) requestAnimationFrame(step); else { auto = false; last = null; finishPaper(); }
     })(t0);
   }
+  /* a mouse may scrub the paper only before the scripted erase starts; once it runs,
+     nothing (a tap, a finger, a stray move) can break its path, so it always plays through */
+  var lastP = null;
   hero.addEventListener("pointermove", function (e) {
-    if (pdone) return;
+    if (pdone || auto || e.pointerType !== "mouse" || !E.isReady) { lastP = null; return; }
     var b = hero.getBoundingClientRect(), s = paper.width / b.width;
     var x = (e.clientX - b.left) * s, y = (e.clientY - b.top) * s, rad = Math.min(paper.width, paper.height) * .07;
-    if (last && !last.auto) stroke(last.x, last.y, x, y, rad); else stroke(x, y, x, y, rad);
-    last = { x: x, y: y, auto: false };
+    if (lastP) stroke(lastP.x, lastP.y, x, y, rad); else stroke(x, y, x, y, rad);
+    lastP = { x: x, y: y };
   }, { passive: true });
 
   /* ---------- sizing + loop ---------- */
   function draw() { if (gl) gl.drawArrays(gl.TRIANGLES, 0, 3); }
   function resize() {
-    W = hero.clientWidth; H = hero.clientHeight;
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5) * (W < 700 ? .85 : 1);
-    var px = W * H * dpr * dpr; if (px > 2.1e6) dpr *= Math.sqrt(2.1e6 / px);
-    scale = dpr;
+    W = hero.clientWidth; H = hero.clientHeight; measureBand();
+    /* render at the screen's real resolution (up to 4K); the frame loop drops it if the GPU struggles */
+    var zm = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    /* phones render at 2x: sharp on retina screens without the cost of a full 3x buffer */
+    var dpr = Math.min((window.devicePixelRatio || 1) * zm, W < 700 ? 2 : 2.5);
+    var px = W * H * dpr * dpr; if (px > 8.3e6) dpr *= Math.sqrt(8.3e6 / px);
+    scale = dpr; minScale = Math.min(dpr, W < 700 ? 1.6 : 1);
     glc.width = bgc.width = Math.max(2, Math.round(W * dpr)); glc.height = bgc.height = Math.max(2, Math.round(H * dpr));
-    if (!pdone) { paper.width = Math.round(W * Math.min(dpr, 1.25)); paper.height = Math.round(H * Math.min(dpr, 1.25)); drawPaper(); }
+    if (!pdone) { paper.width = Math.round(W * Math.min(dpr, 2)); paper.height = Math.round(H * Math.min(dpr, 2)); drawPaper(); }
     if (gl) { gl.viewport(0, 0, glc.width, glc.height); gl.uniform2f(U.uRes, glc.width, glc.height); }
     drawBg(); draw();
   }
@@ -239,17 +257,19 @@
   var T0 = performance.now();
   function frame(now, dt) {
     if (!visible || document.hidden) return;
+    if (E.introOn && drawn) return; // hidden behind the intro: one frame is enough
+    drawn = true;
     mouse.x += (mouse.tx - mouse.x) * .06; mouse.y += (mouse.ty - mouse.y) * .06;
     if (gl) {
       var sc = E.clamp(window.scrollY / Math.max(1, H), 0, 1);
-      var aspect = W / H, fit = aspect < .9 ? 1.5 : (page === "hub" ? .95 : .8);
+      var aspect = W / H, fit = aspect < .9 ? (page === "hub" ? .72 : .85) * E.clamp(band.a / .3, .85, 1.1) : (page === "hub" ? .66 : .72) * E.clamp(band.a / .5, .55, 1.15);
       gl.uniform1f(U.uTime, E.reduce ? 3 : (now - T0) / 1000);
       gl.uniform2f(U.uMouse, mouse.x, mouse.y);
-      gl.uniform1f(U.uScroll, sc); gl.uniform1f(U.uFit, fit);
+      gl.uniform1f(U.uScroll, sc); gl.uniform1f(U.uFit, fit); gl.uniform1f(U.uOff, 1 - 2 * band.c);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       // adaptive resolution: if the GPU struggles, render fewer pixels
       frames++; if (dt > .034) slow++; else slow = Math.max(0, slow - .5);
-      if (slow > 40 && scale > .55) { slow = 0; var f = .8; glc.width = Math.round(glc.width * f); glc.height = Math.round(glc.height * f); bgc.width = glc.width; bgc.height = glc.height; scale *= f; gl.viewport(0, 0, glc.width, glc.height); gl.uniform2f(U.uRes, glc.width, glc.height); drawBg(); draw(); }
+      if (slow > 40 && scale * .85 >= minScale) { slow = 0; var f = .85; glc.width = Math.round(glc.width * f); glc.height = Math.round(glc.height * f); bgc.width = glc.width; bgc.height = glc.height; scale *= f; gl.viewport(0, 0, glc.width, glc.height); gl.uniform2f(U.uRes, glc.width, glc.height); drawBg(); draw(); }
     }
   }
 
@@ -258,9 +278,10 @@
     if (!ok) hero.classList.add("no-gl");
     resize();
     E.tick(frame);
-    E.onLang(function () { drawBg(); if (!pdone) drawPaper(); });
+    E.onLang(function () { measureBand(); drawBg(); if (!pdone) drawPaper(); });
     E.onReady(function () { setTimeout(startAuto, 250); });
+    requestAnimationFrame(function () { window.dispatchEvent(new Event("erase-hero")); });
   }
-  var fontsP = document.fonts && document.fonts.load ? Promise.all([document.fonts.load("400 100px Anton"), document.fonts.load("800 100px Kufi", "مصطفى كرار")]) : Promise.resolve();
+  var fontsP = document.fonts && document.fonts.load ? Promise.all([document.fonts.load("900 100px Cine", "ERASEMUSTAFAKARar"), document.fonts.load("700 100px Reem", "مصطفى كرار")]) : Promise.resolve();
   fontsP.then(start, start);
 })();
